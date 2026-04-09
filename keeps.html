@@ -1,0 +1,1695 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Keeps</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg-0: #0d0d0e;
+    --bg-1: #111113;
+    --bg-2: #161618;
+    --bg-3: #1c1c1f;
+    --bg-4: #232327;
+    --bg-5: #2a2a2f;
+    --border: #2e2e34;
+    --border-subtle: #222226;
+    --text-0: #f0eff0;
+    --text-1: #b8b7bb;
+    --text-2: #7a7880;
+    --text-3: #4e4c54;
+    --amber: #E9A800;
+    --amber-dim: #b07d00;
+    --amber-glow: rgba(233,168,0,0.12);
+    --amber-glow-strong: rgba(233,168,0,0.22);
+    --sidebar-w: 240px;
+    --panel-w: 340px;
+    --header-h: 52px;
+    --radius: 8px;
+    --radius-sm: 5px;
+  }
+
+  html, body { height: 100%; background: var(--bg-0); color: var(--text-0); font-family: 'DM Sans', sans-serif; font-size: 14px; line-height: 1.5; overflow: hidden; }
+
+  /* ── LAYOUT ── */
+  #app { display: flex; height: 100vh; }
+
+  /* Sidebar */
+  #sidebar {
+    width: var(--sidebar-w);
+    min-width: var(--sidebar-w);
+    background: var(--bg-1);
+    border-right: 1px solid var(--border-subtle);
+    display: flex; flex-direction: column;
+    z-index: 10;
+  }
+  #sidebar-header {
+    height: var(--header-h);
+    padding: 0 16px;
+    display: flex; align-items: center; gap: 8px;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+  .logo-mark {
+    width: 24px; height: 24px;
+    background: var(--amber);
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; line-height: 1;
+    flex-shrink: 0;
+  }
+  .logo-text { font-weight: 600; font-size: 15px; letter-spacing: -0.01em; color: var(--text-0); }
+
+  #nav-items { padding: 8px 8px; flex: 1; overflow-y: auto; }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 10px;
+    border-radius: var(--radius-sm);
+    color: var(--text-1);
+    cursor: pointer;
+    font-size: 13.5px;
+    transition: background 0.15s, color 0.15s;
+    position: relative;
+    user-select: none;
+  }
+  .nav-item:hover { background: var(--bg-3); color: var(--text-0); }
+  .nav-item.active { background: var(--bg-4); color: var(--text-0); }
+  .nav-item svg { flex-shrink: 0; opacity: 0.7; }
+  .nav-item.active svg { opacity: 1; }
+  .nav-badge {
+    margin-left: auto;
+    background: var(--amber);
+    color: #000;
+    font-size: 10px;
+    font-weight: 600;
+    font-family: 'DM Mono', monospace;
+    padding: 1px 5px;
+    border-radius: 20px;
+    min-width: 18px;
+    text-align: center;
+    line-height: 16px;
+    height: 16px;
+  }
+  .nav-badge.pulse { animation: badge-pulse 0.6s ease; }
+  @keyframes badge-pulse {
+    0% { transform: scale(1); }
+    40% { transform: scale(1.35); }
+    100% { transform: scale(1); }
+  }
+
+  .nav-section-label {
+    padding: 12px 10px 4px;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-3);
+    font-weight: 500;
+  }
+
+  .tag-nav-item {
+    display: flex; align-items: center; gap: 8px;
+    padding: 6px 10px;
+    border-radius: var(--radius-sm);
+    color: var(--text-2);
+    cursor: pointer;
+    font-size: 12.5px;
+    transition: background 0.15s, color 0.15s;
+    user-select: none;
+  }
+  .tag-nav-item:hover { background: var(--bg-3); color: var(--text-1); }
+  .tag-nav-item.active { background: var(--amber-glow); color: var(--amber); }
+  .tag-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--amber); flex-shrink: 0; opacity: 0.5;
+  }
+  .tag-nav-item.active .tag-dot { opacity: 1; }
+  .tag-count { margin-left: auto; font-size: 11px; color: var(--text-3); font-family: 'DM Mono', monospace; }
+
+  /* Main area */
+  #main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+
+  #chat-header {
+    height: var(--header-h);
+    padding: 0 20px;
+    display: flex; align-items: center; gap: 12px;
+    border-bottom: 1px solid var(--border-subtle);
+    background: var(--bg-1);
+    flex-shrink: 0;
+  }
+  .chat-title { font-size: 14px; font-weight: 500; color: var(--text-0); flex: 1; }
+  .chat-subtitle { font-size: 12px; color: var(--text-3); font-family: 'DM Mono', monospace; }
+
+  /* Keeps mode toggle */
+  #keeps-toggle {
+    display: flex; align-items: center; gap: 7px;
+    padding: 5px 10px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text-2);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12.5px;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  #keeps-toggle:hover { border-color: var(--amber); color: var(--amber); }
+  #keeps-toggle.active {
+    background: var(--amber-glow);
+    border-color: var(--amber);
+    color: var(--amber);
+  }
+  #keeps-toggle svg { transition: all 0.2s; }
+  .kbd {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--text-3);
+    background: var(--bg-3);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 0 4px;
+    line-height: 16px;
+  }
+  #keeps-toggle.active .kbd { color: var(--amber-dim); border-color: var(--amber-dim); background: transparent; }
+
+  /* Chat area */
+  #chat-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 32px 0;
+    background: var(--bg-0);
+    scroll-behavior: smooth;
+  }
+  #chat-body::-webkit-scrollbar { width: 4px; }
+  #chat-body::-webkit-scrollbar-track { background: transparent; }
+  #chat-body::-webkit-scrollbar-thumb { background: var(--bg-5); border-radius: 2px; }
+
+  .message-group { max-width: 700px; margin: 0 auto; padding: 0 24px; }
+
+  .msg {
+    padding: 12px 0;
+    display: flex; gap: 12px;
+    position: relative;
+  }
+  .msg-avatar {
+    width: 28px; height: 28px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 600;
+    flex-shrink: 0; margin-top: 1px;
+    letter-spacing: 0.02em;
+  }
+  .msg-avatar.user { background: var(--bg-4); color: var(--text-1); border: 1px solid var(--border); }
+  .msg-avatar.claude { background: var(--amber); color: #000; }
+
+  .msg-content { flex: 1; min-width: 0; }
+  .msg-name { font-size: 12px; font-weight: 500; color: var(--text-2); margin-bottom: 4px; }
+  .msg-text { color: var(--text-0); line-height: 1.65; font-size: 14px; }
+  .msg-text p + p { margin-top: 10px; }
+
+  /* Keeps mode — amber left border on Claude messages */
+  body.keeps-mode .msg.claude-msg {
+    position: relative;
+    padding-left: 12px;
+    margin-left: -12px;
+    border-left: 2px solid var(--amber);
+    transition: border-color 0.3s;
+  }
+  body.keeps-mode .msg.claude-msg .msg-text { cursor: text; }
+
+  /* Selection popover */
+  #sel-popover {
+    position: fixed;
+    z-index: 9000;
+    background: var(--bg-3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px;
+    width: 260px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.04);
+    display: none;
+    flex-direction: column; gap: 10px;
+    animation: popover-in 0.15s ease;
+  }
+  @keyframes popover-in {
+    from { opacity: 0; transform: translateY(-4px) scale(0.97); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  #sel-popover.visible { display: flex; }
+
+  .popover-preview {
+    font-size: 12px;
+    color: var(--text-2);
+    font-style: italic;
+    line-height: 1.5;
+    padding: 6px 8px;
+    background: var(--bg-2);
+    border-radius: var(--radius-sm);
+    border-left: 2px solid var(--amber);
+    max-height: 60px; overflow: hidden;
+    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical;
+  }
+
+  .popover-row { display: flex; flex-direction: column; gap: 5px; }
+  .popover-label { font-size: 11px; color: var(--text-3); font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; }
+
+  #tag-input-wrap { position: relative; }
+  #tag-input {
+    width: 100%;
+    background: var(--bg-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text-0);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    padding: 6px 10px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  #tag-input:focus { border-color: var(--amber); }
+  #tag-input::placeholder { color: var(--text-3); }
+
+  #tag-autocomplete {
+    position: absolute; top: 100%; left: 0; right: 0;
+    background: var(--bg-4);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    margin-top: 2px;
+    z-index: 100;
+    display: none; flex-direction: column;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.5);
+    overflow: hidden;
+  }
+  #tag-autocomplete.visible { display: flex; }
+  .tag-ac-item {
+    padding: 7px 10px;
+    font-size: 13px;
+    color: var(--text-1);
+    cursor: pointer;
+    display: flex; align-items: center; gap: 7px;
+    transition: background 0.1s;
+  }
+  .tag-ac-item:hover, .tag-ac-item.selected { background: var(--bg-5); color: var(--text-0); }
+  .tag-ac-item .ac-count { margin-left: auto; font-size: 11px; color: var(--text-3); font-family: 'DM Mono', monospace; }
+  .tag-ac-new { color: var(--amber); }
+
+  #note-input {
+    width: 100%;
+    background: var(--bg-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text-0);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    padding: 6px 10px;
+    outline: none;
+    resize: none;
+    min-height: 56px;
+    transition: border-color 0.2s;
+    line-height: 1.5;
+  }
+  #note-input:focus { border-color: var(--amber); }
+  #note-input::placeholder { color: var(--text-3); }
+
+  #save-keep-btn {
+    display: flex; align-items: center; justify-content: center; gap: 7px;
+    padding: 8px;
+    background: var(--amber);
+    color: #000;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    border: none;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+  }
+  #save-keep-btn:hover { background: #f5b800; }
+  #save-keep-btn:active { transform: scale(0.98); }
+
+  /* Flash animation on message */
+  @keyframes msg-flash {
+    0% { background: transparent; }
+    30% { background: rgba(233,168,0,0.15); }
+    100% { background: transparent; }
+  }
+  .msg-flash { animation: msg-flash 1.2s ease; }
+
+  /* Flying text animation */
+  .fly-text {
+    position: fixed;
+    z-index: 8000;
+    pointer-events: none;
+    font-size: 13px;
+    color: var(--text-0);
+    background: var(--bg-3);
+    border: 1px solid var(--amber);
+    border-radius: var(--radius-sm);
+    padding: 4px 10px;
+    max-width: 220px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    opacity: 1;
+    transition: none;
+  }
+
+  /* ── KEEPS PANEL ── */
+  #keeps-panel {
+    width: var(--panel-w);
+    min-width: var(--panel-w);
+    background: var(--bg-1);
+    border-left: 1px solid var(--border-subtle);
+    display: flex; flex-direction: column;
+    overflow: hidden;
+    transition: width 0.25s ease, min-width 0.25s ease;
+  }
+  #keeps-panel.hidden { width: 0; min-width: 0; }
+
+  #panel-header {
+    height: var(--header-h);
+    padding: 0 16px;
+    display: flex; align-items: center; gap: 8px;
+    border-bottom: 1px solid var(--border-subtle);
+    flex-shrink: 0;
+  }
+  .panel-title { font-size: 13px; font-weight: 600; color: var(--text-0); flex: 1; }
+  .panel-count { font-size: 11px; color: var(--text-3); font-family: 'DM Mono', monospace; }
+
+  .panel-actions { display: flex; gap: 4px; }
+  .icon-btn {
+    width: 28px; height: 28px;
+    display: flex; align-items: center; justify-content: center;
+    border: none; background: transparent;
+    color: var(--text-2);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+  }
+  .icon-btn:hover { background: var(--bg-3); color: var(--text-0); }
+
+  #panel-search {
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--border-subtle);
+    flex-shrink: 0;
+  }
+  #panel-search input {
+    width: 100%;
+    background: var(--bg-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text-0);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12.5px;
+    padding: 6px 10px 6px 30px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  #panel-search input:focus { border-color: var(--amber); }
+  #panel-search input::placeholder { color: var(--text-3); }
+  .search-wrap { position: relative; }
+  .search-icon { position: absolute; left: 9px; top: 50%; transform: translateY(-50%); color: var(--text-3); pointer-events: none; }
+
+  #keeps-list {
+    flex: 1; overflow-y: auto;
+    padding: 8px 12px;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  #keeps-list::-webkit-scrollbar { width: 3px; }
+  #keeps-list::-webkit-scrollbar-thumb { background: var(--bg-5); border-radius: 2px; }
+
+  .keep-card {
+    background: var(--bg-2);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius);
+    padding: 11px 13px;
+    cursor: default;
+    transition: border-color 0.2s, background 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .keep-card:hover { border-color: var(--border); background: var(--bg-3); }
+
+  .keep-card-tag {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 10.5px;
+    color: var(--amber);
+    font-weight: 500;
+    letter-spacing: 0.03em;
+    margin-bottom: 6px;
+    opacity: 0.85;
+  }
+
+  .keep-card-text {
+    font-size: 13px;
+    color: var(--text-0);
+    line-height: 1.6;
+    word-break: break-word;
+  }
+
+  /* Aging — old keeps get lighter text */
+  .keep-card.age-1 .keep-card-text { color: var(--text-1); }
+  .keep-card.age-2 .keep-card-text { color: var(--text-2); }
+
+  .keep-note-area {
+    margin-top: 8px;
+    border-top: 1px solid var(--border-subtle);
+    padding-top: 8px;
+  }
+  .keep-note {
+    font-size: 12px;
+    color: var(--amber);
+    font-style: italic;
+    line-height: 1.55;
+    border-left: 2px solid var(--amber);
+    padding-left: 8px;
+    display: none;
+    opacity: 0.85;
+  }
+  .keep-note-area.expanded .keep-note { display: block; }
+
+  .note-toggle {
+    display: flex; align-items: center; gap: 5px;
+    font-size: 11px;
+    color: var(--text-3);
+    cursor: pointer;
+    background: none; border: none;
+    font-family: 'DM Sans', sans-serif;
+    padding: 0;
+    transition: color 0.15s;
+  }
+  .note-toggle:hover { color: var(--amber); }
+  .keep-note-area.has-note .note-toggle { color: var(--text-2); }
+
+  .add-note-btn {
+    font-size: 11px;
+    color: var(--text-3);
+    background: none; border: none;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    padding: 0;
+    transition: color 0.15s;
+    display: flex; align-items: center; gap: 4px;
+    margin-top: 6px;
+  }
+  .add-note-btn:hover { color: var(--amber); }
+
+  .keep-card-footer {
+    display: flex; align-items: center; gap: 6px;
+    margin-top: 9px;
+  }
+  .keep-source {
+    font-size: 11px;
+    color: var(--text-3);
+    font-family: 'DM Mono', monospace;
+    flex: 1;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    cursor: pointer;
+    transition: color 0.15s;
+  }
+  .keep-source:hover { color: var(--amber); }
+
+  .keep-date {
+    font-size: 10px;
+    color: var(--text-3);
+    font-family: 'DM Mono', monospace;
+    flex-shrink: 0;
+  }
+
+  .keep-actions {
+    display: none;
+    position: absolute; top: 8px; right: 8px;
+    gap: 3px;
+  }
+  .keep-card:hover .keep-actions { display: flex; }
+  .keep-action {
+    width: 24px; height: 24px;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--bg-4);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    color: var(--text-2);
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+    font-size: 11px;
+  }
+  .keep-action:hover { background: var(--bg-5); color: var(--text-0); }
+  .keep-action.danger:hover { color: #e05c5c; border-color: #e05c5c; }
+
+  /* Empty states */
+  .empty-state {
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 10px;
+    padding: 40px 24px;
+    text-align: center;
+    flex: 1;
+  }
+  .empty-icon { font-size: 28px; opacity: 0.3; }
+  .empty-title { font-size: 13.5px; color: var(--text-1); font-weight: 500; }
+  .empty-sub { font-size: 12px; color: var(--text-3); line-height: 1.6; }
+  .empty-link { color: var(--amber); text-decoration: none; cursor: pointer; }
+  .empty-link:hover { text-decoration: underline; }
+
+  /* Inline note editor on card */
+  .note-inline-input {
+    width: 100%;
+    background: var(--bg-1);
+    border: 1px solid var(--amber);
+    border-radius: var(--radius-sm);
+    color: var(--text-0);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    font-style: italic;
+    padding: 5px 8px;
+    outline: none;
+    resize: none;
+    min-height: 48px;
+    line-height: 1.55;
+    margin-top: 6px;
+  }
+  .note-inline-actions { display: flex; gap: 6px; margin-top: 5px; }
+  .note-save-btn, .note-cancel-btn {
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 4px;
+    border: none;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    transition: background 0.15s;
+  }
+  .note-save-btn { background: var(--amber); color: #000; }
+  .note-save-btn:hover { background: #f5b800; }
+  .note-cancel-btn { background: var(--bg-4); color: var(--text-2); border: 1px solid var(--border); }
+  .note-cancel-btn:hover { background: var(--bg-5); }
+
+  /* ── GLOBAL KEEPS VIEW ── */
+  #global-view {
+    display: none;
+    flex: 1; flex-direction: column;
+    overflow: hidden;
+  }
+  #global-view.visible { display: flex; }
+
+  #global-header {
+    height: var(--header-h);
+    padding: 0 24px;
+    display: flex; align-items: center; gap: 12px;
+    border-bottom: 1px solid var(--border-subtle);
+    background: var(--bg-1);
+    flex-shrink: 0;
+  }
+  .global-title { font-size: 15px; font-weight: 600; color: var(--text-0); }
+  .global-count { font-size: 12px; color: var(--text-3); font-family: 'DM Mono', monospace; }
+
+  #global-body { flex: 1; overflow-y: auto; display: flex; }
+
+  #global-sidebar {
+    width: 200px; min-width: 200px;
+    border-right: 1px solid var(--border-subtle);
+    padding: 16px 12px;
+    display: flex; flex-direction: column; gap: 2px;
+  }
+  .global-tag-filter {
+    display: flex; align-items: center; gap: 8px;
+    padding: 7px 10px;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    color: var(--text-2);
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+  }
+  .global-tag-filter:hover { background: var(--bg-3); color: var(--text-1); }
+  .global-tag-filter.active { background: var(--amber-glow); color: var(--amber); }
+  .global-tag-filter .gf-count { margin-left: auto; font-size: 11px; color: var(--text-3); font-family: 'DM Mono', monospace; }
+
+  #global-keeps-list {
+    flex: 1; overflow-y: auto;
+    padding: 16px 20px;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  #global-keeps-list::-webkit-scrollbar { width: 3px; }
+  #global-keeps-list::-webkit-scrollbar-thumb { background: var(--bg-5); border-radius: 2px; }
+
+  .global-keep-card {
+    background: var(--bg-2);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    transition: border-color 0.2s, background 0.2s;
+    position: relative;
+  }
+  .global-keep-card:hover { border-color: var(--border); background: var(--bg-3); }
+  .global-keep-card .keep-card-tag { margin-bottom: 8px; }
+  .global-keep-card .keep-card-text { font-size: 13.5px; }
+
+  /* Export toolbar */
+  #export-bar {
+    padding: 10px 20px;
+    border-top: 1px solid var(--border-subtle);
+    display: flex; gap: 8px; align-items: center;
+    background: var(--bg-1);
+    flex-shrink: 0;
+  }
+  .export-btn {
+    display: flex; align-items: center; gap: 6px;
+    padding: 6px 12px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text-1);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12.5px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .export-btn:hover { border-color: var(--amber); color: var(--amber); }
+  .export-btn.copied { background: var(--amber-glow); border-color: var(--amber); color: var(--amber); }
+
+  /* ── CONFETTI ── */
+  .confetti-star {
+    position: fixed;
+    font-size: 18px;
+    z-index: 99999;
+    pointer-events: none;
+    animation: star-float 1.4s ease-out forwards;
+    color: var(--amber);
+  }
+  @keyframes star-float {
+    0% { opacity: 1; transform: translateY(0) scale(1) rotate(0deg); }
+    100% { opacity: 0; transform: translateY(-90px) scale(1.4) rotate(30deg); }
+  }
+
+  /* Toast */
+  #toast {
+    position: fixed;
+    bottom: 24px; left: 50%; transform: translateX(-50%);
+    background: var(--bg-4);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 9px 16px;
+    font-size: 13px;
+    color: var(--text-0);
+    z-index: 99998;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.5);
+    display: flex; align-items: center; gap: 8px;
+  }
+  #toast.show { opacity: 1; }
+
+  /* Scroll helpers */
+  ::-webkit-scrollbar { width: 4px; height: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--bg-4); border-radius: 2px; }
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- SIDEBAR -->
+  <nav id="sidebar">
+    <div id="sidebar-header">
+      <div class="logo-mark">★</div>
+      <span class="logo-text">Keeps</span>
+    </div>
+    <div id="nav-items">
+      <div class="nav-item active" id="nav-chat" onclick="showChat()">
+        <svg width="15" height="15" viewBox="0 0 15 15" fill="none"><path d="M1.5 2.5A.5.5 0 012 2h11a.5.5 0 01.5.5v8a.5.5 0 01-.5.5H8.414l-2.707 2.707A.5.5 0 015 13.5V11H2a.5.5 0 01-.5-.5v-8z" stroke="currentColor" stroke-linejoin="round"/></svg>
+        Chat
+      </div>
+      <div class="nav-item" id="nav-keeps" onclick="showGlobal()">
+        <svg width="15" height="15" viewBox="0 0 15 15" fill="none"><path d="M7.5 1l1.9 3.8L14 5.6l-3.25 3.17.77 4.48L7.5 11.1l-4.02 2.15.77-4.48L1 5.6l4.6-.8L7.5 1z" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round"/></svg>
+        All Keeps
+        <span class="nav-badge" id="nav-badge">0</span>
+      </div>
+
+      <div class="nav-section-label">Tags</div>
+      <div id="tag-nav-list"></div>
+    </div>
+  </nav>
+
+  <!-- MAIN -->
+  <div id="main">
+    <!-- CHAT VIEW -->
+    <div id="chat-view" style="flex:1;display:flex;flex-direction:column;overflow:hidden;">
+      <div id="chat-header">
+        <div style="flex:1;">
+          <div class="chat-title" id="chat-title-label">Side project roadmap</div>
+          <div class="chat-subtitle" id="chat-subtitle-label">Today · Personal project</div>
+        </div>
+        <button id="keeps-toggle" onclick="toggleKeepsMode()" title="Toggle Keeps mode (⌘K)">
+          <svg width="13" height="13" viewBox="0 0 15 15" fill="none"><path d="M7.5 1l1.9 3.8L14 5.6l-3.25 3.17.77 4.48L7.5 11.1l-4.02 2.15.77-4.48L1 5.6l4.6-.8L7.5 1z" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round"/></svg>
+          Keeps mode
+          <span class="kbd">⌘K</span>
+        </button>
+      </div>
+
+      <div style="flex:1;display:flex;overflow:hidden;">
+        <div id="chat-body">
+          <div class="message-group" id="chat-messages"></div>
+        </div>
+
+        <!-- KEEPS PANEL -->
+        <div id="keeps-panel" class="hidden">
+          <div id="panel-header">
+            <span class="panel-title">This chat</span>
+            <span class="panel-count" id="panel-count">0 keeps</span>
+            <div class="panel-actions">
+              <button class="icon-btn" onclick="closePanel()" title="Close">
+                <svg width="13" height="13" viewBox="0 0 15 15" fill="none"><path d="M11.5 3.5l-8 8M3.5 3.5l8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+              </button>
+            </div>
+          </div>
+          <div id="panel-search">
+            <div class="search-wrap">
+              <svg class="search-icon" width="13" height="13" viewBox="0 0 15 15" fill="none"><path d="M10 6.5a3.5 3.5 0 11-7 0 3.5 3.5 0 017 0zM13.5 13.5l-3-3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+              <input type="text" placeholder="Search keeps…" id="panel-search-input" oninput="renderPanel()" />
+            </div>
+          </div>
+          <div id="keeps-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- GLOBAL VIEW -->
+    <div id="global-view">
+      <div id="global-header">
+        <div style="flex:1;">
+          <div class="global-title">All Keeps</div>
+        </div>
+        <span class="global-count" id="global-count-label">0 keeps</span>
+        <div style="display:flex;gap:6px;">
+          <div class="search-wrap" style="position:relative;">
+            <svg class="search-icon" width="13" height="13" viewBox="0 0 15 15" fill="none" style="left:8px;"><path d="M10 6.5a3.5 3.5 0 11-7 0 3.5 3.5 0 017 0zM13.5 13.5l-3-3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+            <input type="text" placeholder="Search all keeps…" id="global-search-input"
+              style="background:var(--bg-2);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text-0);font-family:'DM Sans',sans-serif;font-size:12.5px;padding:6px 10px 6px 28px;outline:none;width:220px;transition:border-color 0.2s;"
+              oninput="renderGlobal()" onfocus="this.style.borderColor='var(--amber)'" onblur="this.style.borderColor='var(--border)'" />
+          </div>
+        </div>
+      </div>
+      <div id="global-body">
+        <div id="global-sidebar">
+          <div class="global-tag-filter active" data-tag="all" onclick="setGlobalTagFilter('all',this)">
+            All <span class="gf-count" id="gf-all-count">0</span>
+          </div>
+          <div id="global-tag-filters"></div>
+        </div>
+        <div id="global-keeps-list"></div>
+      </div>
+      <div id="export-bar">
+        <button class="export-btn" id="export-btn" onclick="exportAll()">
+          <svg width="13" height="13" viewBox="0 0 15 15" fill="none"><path d="M7.5 1v9M4 7l3.5 3.5L11 7M2.5 12h10" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Copy all as Markdown
+        </button>
+        <span style="font-size:11px;color:var(--text-3);margin-left:auto;" id="global-keep-total"></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Selection Popover -->
+<div id="sel-popover">
+  <div class="popover-preview" id="sel-preview"></div>
+  <div class="popover-row">
+    <div class="popover-label">Tag</div>
+    <div id="tag-input-wrap">
+      <input type="text" id="tag-input" placeholder="Add or create tag…" autocomplete="off"
+        oninput="onTagInput()" onkeydown="onTagKeydown(event)" />
+      <div id="tag-autocomplete"></div>
+    </div>
+  </div>
+  <div class="popover-row">
+    <div class="popover-label">Note <span style="color:var(--text-3);font-size:10px;font-weight:400;letter-spacing:0;">(optional)</span></div>
+    <textarea id="note-input" rows="2" placeholder="why does this matter?"></textarea>
+  </div>
+  <button id="save-keep-btn" onclick="saveKeep()">
+    <svg width="13" height="13" viewBox="0 0 15 15" fill="none"><path d="M7.5 1l1.9 3.8L14 5.6l-3.25 3.17.77 4.48L7.5 11.1l-4.02 2.15.77-4.48L1 5.6l4.6-.8L7.5 1z" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round"/></svg>
+    ★ Keep it
+  </button>
+</div>
+
+<!-- Toast -->
+<div id="toast">
+  <span id="toast-text"></span>
+</div>
+
+<script>
+// ══════════════════════════════════════════
+// DATA LAYER
+// ══════════════════════════════════════════
+
+function uuid() {
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+    const r = Math.random() * 16 | 0;
+    return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16);
+  });
+}
+
+function load(key, fallback) {
+  try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; } catch { return fallback; }
+}
+function save(key, val) {
+  try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
+}
+
+// State
+let keeps = load('keeps_v1', []);
+let tags = load('keeps_tags_v1', []);
+let meta = load('keeps_meta_v1', { lastTagId: null, firstKeepDone: false, noteCount: 0 });
+
+// Seed data if empty
+function seedData() {
+  if (keeps.length > 0) return;
+
+  const now = new Date();
+  const today = now.toISOString();
+  const yesterday = new Date(now - 86400000).toISOString();
+  const twoDaysAgo = new Date(now - 172800000).toISOString();
+
+  const tagSideProjects = { id: uuid(), label: 'side projects', createdAt: today, keepCount: 0 };
+  const tagAnthropic = { id: uuid(), label: 'anthropic', createdAt: today, keepCount: 0 };
+  const tagShopify = { id: uuid(), label: 'shopify prep', createdAt: twoDaysAgo, keepCount: 0 };
+  tags = [tagSideProjects, tagAnthropic, tagShopify];
+
+  keeps = [
+    {
+      id: uuid(),
+      text: 'Weeks 1–4 → Motion art series. Weeks 3–10 → Field Notes birdwatching archive. Weeks 4–8 → Manifesto essay. Ship fast then go deep.',
+      originalText: 'Weeks 1–4 → Motion art series. Weeks 3–10 → Field Notes birdwatching archive. Weeks 4–8 → Manifesto essay. Ship fast then go deep.',
+      note: 'This is the sequencing to reference every time I feel scattered',
+      tag: tagSideProjects.id,
+      source: { chatId: 'c1', chatTitle: 'Side project roadmap', messageId: 'm1', messageIndex: 3, projectId: null, projectName: null },
+      searchableText: '',
+      contentHash: '',
+      relatedTo: [],
+      createdAt: today,
+      editedAt: null,
+      archivedAt: null
+    },
+    {
+      id: uuid(),
+      text: 'Tag Joel Lewenstein and Jenny Wen. Frame it as a builder story, not a job signal.',
+      originalText: 'Tag Joel Lewenstein and Jenny Wen. Frame it as a builder story, not a job signal.',
+      note: 'Draft the LinkedIn post only after the tool is live',
+      tag: tagAnthropic.id,
+      source: { chatId: 'c1', chatTitle: 'Side project roadmap', messageId: 'm2', messageIndex: 5, projectId: null, projectName: null },
+      searchableText: '',
+      contentHash: '',
+      relatedTo: [],
+      createdAt: today,
+      editedAt: null,
+      archivedAt: null
+    },
+    {
+      id: uuid(),
+      text: 'Scoping ruthlessly is itself a Director-level signal.',
+      originalText: 'Scoping ruthlessly is itself a Director-level signal.',
+      note: 'Use this in the Shopify pitch',
+      tag: tagSideProjects.id,
+      source: { chatId: 'c1', chatTitle: 'Side project roadmap', messageId: 'm3', messageIndex: 7, projectId: null, projectName: null },
+      searchableText: '',
+      contentHash: '',
+      relatedTo: [],
+      createdAt: today,
+      editedAt: null,
+      archivedAt: null
+    },
+    {
+      id: uuid(),
+      text: 'Director case study must answer: how did you change the conditions design operates in — not just what you shipped.',
+      originalText: 'Director case study must answer: how did you change the conditions design operates in — not just what you shipped.',
+      note: null,
+      tag: tagShopify.id,
+      source: { chatId: 'c2', chatTitle: 'Case study draft', messageId: 'm4', messageIndex: 2, projectId: null, projectName: null },
+      searchableText: '',
+      contentHash: '',
+      relatedTo: [],
+      createdAt: yesterday,
+      editedAt: null,
+      archivedAt: null
+    },
+    {
+      id: uuid(),
+      text: 'Jenny Wen path: Shopify → Figma → Anthropic. Builder credibility is the through-line.',
+      originalText: 'Jenny Wen path: Shopify → Figma → Anthropic. Builder credibility is the through-line.',
+      note: 'This is the exact path to model',
+      tag: tagAnthropic.id,
+      source: { chatId: 'c3', chatTitle: 'Shopify prep', messageId: 'm5', messageIndex: 4, projectId: null, projectName: null },
+      searchableText: '',
+      contentHash: '',
+      relatedTo: [],
+      createdAt: twoDaysAgo,
+      editedAt: null,
+      archivedAt: null
+    }
+  ];
+
+  // Recalculate keepCount
+  tags.forEach(t => { t.keepCount = keeps.filter(k => k.tag === t.id && !k.archivedAt).length; });
+  keeps.forEach(k => { k.searchableText = buildSearchable(k); k.contentHash = k.originalText.slice(0, 80); });
+  persistAll();
+}
+
+function buildSearchable(k) {
+  const tag = tags.find(t => t.id === k.tag);
+  return [k.text, k.note, tag?.label, k.source?.chatTitle].filter(Boolean).join(' ').toLowerCase();
+}
+
+function persistAll() {
+  save('keeps_v1', keeps);
+  save('keeps_tags_v1', tags);
+  save('keeps_meta_v1', meta);
+}
+
+function getTag(id) { return tags.find(t => t.id === id); }
+
+function ageClass(createdAt) {
+  const diff = (Date.now() - new Date(createdAt).getTime()) / 86400000;
+  if (diff > 14) return 'age-2';
+  if (diff > 5) return 'age-1';
+  return '';
+}
+
+function relativeDate(iso) {
+  const diff = Math.floor((Date.now() - new Date(iso).getTime()) / 86400000);
+  if (diff === 0) return 'today';
+  if (diff === 1) return 'yesterday';
+  if (diff < 7) return `${diff}d ago`;
+  if (diff < 30) return `${Math.floor(diff/7)}w ago`;
+  return new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+}
+
+// ══════════════════════════════════════════
+// CHAT SIMULATION
+// ══════════════════════════════════════════
+
+const CHAT_DATA = {
+  c1: {
+    title: 'Side project roadmap',
+    subtitle: 'Today · Personal project',
+    messages: [
+      { id: 'm0', role: 'user', text: "I want to map out my side project plan for the next 10 weeks. I have three things in parallel: a motion art series, a Field Notes birdwatching archive, and a manifesto essay. How do I sequence them?" },
+      { id: 'm1', role: 'claude', text: "Here's how I'd sequence it given what you've described. Start with the motion art series — it's most concrete, gives you a quick win, and builds the builder narrative you need. Weeks 1–4 → Motion art series. Weeks 3–10 → Field Notes birdwatching archive. Weeks 4–8 → Manifesto essay. Ship fast then go deep. The overlap is intentional: manifesto thinking feeds the archive, the archive gives you material for the manifesto." },
+      { id: 'm2', role: 'claude', text: "For the LinkedIn framing when you ship: tag Joel Lewenstein and Jenny Wen. Frame it as a builder story, not a job signal. The difference matters. A job signal says 'look what I made.' A builder story says 'here's how I think and what I care about.' Recruiters read past the first and remember the second." },
+      { id: 'm3', role: 'user', text: "What about scoping? I keep second-guessing the scope of each project." },
+      { id: 'm4', role: 'claude', text: "Second-guessing scope is a trap. Pick a minimum viable version and ship it. Here's the reframe that helps: scoping ruthlessly is itself a Director-level signal. Directors don't do everything — they decide what not to do and own that decision. Demonstrating that skill in a side project is showing the work, not just talking about it." }
+    ]
+  },
+  c2: {
+    title: 'Case study draft',
+    subtitle: 'Yesterday · Shopify prep',
+    messages: [
+      { id: 'm0', role: 'user', text: "Help me think through what a Director-level case study needs to answer." },
+      { id: 'm1', role: 'claude', text: "The core question interviewers at that level are asking isn't 'what did you ship?' It's something harder: what did you change about how design works here?" },
+      { id: 'm2', role: 'claude', text: "Director case study must answer: how did you change the conditions design operates in — not just what you shipped. That means: what constraints existed before you arrived or before this project? What did you do to change those constraints — process, org, relationships, tooling? What can design do now that it couldn't before? The artifact or the feature is almost incidental." }
+    ]
+  },
+  c3: {
+    title: 'Shopify prep',
+    subtitle: '2 days ago · Interview prep',
+    messages: [
+      { id: 'm0', role: 'user', text: "Tell me more about Jenny Wen and what her path could mean for mine." },
+      { id: 'm1', role: 'claude', text: "Jenny Wen is a design leader at Anthropic. Before that, Figma. Before that, Shopify. The through-line across all three is builder credibility — she's not just a design thinker, she's someone who ships, who understands the constraints of building." },
+      { id: 'm2', role: 'user', text: "That's encouraging. How do I build that same credibility signal?" },
+      { id: 'm3', role: 'claude', text: "Jenny Wen path: Shopify → Figma → Anthropic. Builder credibility is the through-line. You're trying to walk a version of that path. Shopify gives you credibility in product at scale. Building your own tools — like this one — gives you credibility as a maker. The sequence you're doing is right. The key is that each thing you ship becomes evidence of a coherent identity, not just a collection of projects." }
+    ]
+  }
+};
+
+let currentChatId = 'c1';
+let keepsMode = false;
+let selectionState = null; // { text, messageId, messageIndex, chatId, rect }
+let currentView = 'chat'; // 'chat' | 'global'
+
+function loadChat(chatId) {
+  currentChatId = chatId;
+  const chat = CHAT_DATA[chatId];
+  document.getElementById('chat-title-label').textContent = chat.title;
+  document.getElementById('chat-subtitle-label').textContent = chat.subtitle;
+  renderMessages();
+  renderPanel();
+}
+
+function renderMessages() {
+  const chat = CHAT_DATA[currentChatId];
+  const container = document.getElementById('chat-messages');
+  container.innerHTML = '';
+  chat.messages.forEach((msg, idx) => {
+    const div = document.createElement('div');
+    div.className = `msg ${msg.role === 'claude' ? 'claude-msg' : 'user-msg'}`;
+    div.dataset.msgId = msg.id;
+    div.dataset.msgIdx = idx;
+
+    const avatar = document.createElement('div');
+    avatar.className = `msg-avatar ${msg.role}`;
+    avatar.textContent = msg.role === 'claude' ? 'C' : 'Y';
+
+    const content = document.createElement('div');
+    content.className = 'msg-content';
+
+    const name = document.createElement('div');
+    name.className = 'msg-name';
+    name.textContent = msg.role === 'claude' ? 'Claude' : 'You';
+
+    const text = document.createElement('div');
+    text.className = 'msg-text';
+    text.innerHTML = msg.text.split('\n').map(l => `<p>${l}</p>`).join('');
+
+    content.appendChild(name);
+    content.appendChild(text);
+    div.appendChild(avatar);
+    div.appendChild(content);
+    container.appendChild(div);
+  });
+
+  // Attach selection handler
+  container.querySelectorAll('.claude-msg .msg-text').forEach(el => {
+    el.addEventListener('mouseup', onTextSelect);
+  });
+}
+
+// ══════════════════════════════════════════
+// KEEPS MODE
+// ══════════════════════════════════════════
+
+function toggleKeepsMode() {
+  keepsMode = !keepsMode;
+  document.body.classList.toggle('keeps-mode', keepsMode);
+  document.getElementById('keeps-toggle').classList.toggle('active', keepsMode);
+
+  if (keepsMode) {
+    document.getElementById('keeps-panel').classList.remove('hidden');
+    renderPanel();
+  } else {
+    hidePopover();
+  }
+}
+
+function closePanel() {
+  keepsMode = false;
+  document.body.classList.remove('keeps-mode');
+  document.getElementById('keeps-toggle').classList.remove('active');
+  document.getElementById('keeps-panel').classList.add('hidden');
+  hidePopover();
+}
+
+document.addEventListener('keydown', e => {
+  if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+    e.preventDefault();
+    toggleKeepsMode();
+  }
+  if (e.key === 'Escape') {
+    hidePopover();
+    window.getSelection()?.removeAllRanges();
+  }
+});
+
+// ══════════════════════════════════════════
+// SELECTION + POPOVER
+// ══════════════════════════════════════════
+
+function onTextSelect(e) {
+  if (!keepsMode) return;
+  const sel = window.getSelection();
+  const text = sel?.toString().trim();
+  if (!text || text.length < 5) { hidePopover(); return; }
+
+  const msgEl = e.currentTarget.closest('.msg');
+  const msgId = msgEl.dataset.msgId;
+  const msgIdx = parseInt(msgEl.dataset.msgIdx, 10);
+
+  const range = sel.getRangeAt(0);
+  const rect = range.getBoundingClientRect();
+
+  selectionState = { text, messageId: msgId, messageIndex: msgIdx, chatId: currentChatId, rect };
+  showPopover(rect, text);
+}
+
+function showPopover(rect, text) {
+  const pop = document.getElementById('sel-popover');
+  document.getElementById('sel-preview').textContent = text.length > 100 ? text.slice(0, 97) + '…' : text;
+
+  // Set tag to last used
+  const lastTag = meta.lastTagId ? getTag(meta.lastTagId) : null;
+  document.getElementById('tag-input').value = lastTag ? lastTag.label : '';
+  document.getElementById('note-input').value = '';
+
+  // Placeholder cycling
+  const noteCount = meta.noteCount || 0;
+  document.getElementById('note-input').placeholder = noteCount % 2 === 0 ? 'why does this matter?' : 'what will you do with this?';
+
+  pop.classList.add('visible');
+
+  // Position
+  const pw = 260;
+  let left = rect.left + rect.width / 2 - pw / 2;
+  left = Math.max(8, Math.min(left, window.innerWidth - pw - 8));
+  let top = rect.bottom + 8;
+  if (top + 280 > window.innerHeight) top = rect.top - 280;
+  pop.style.left = left + 'px';
+  pop.style.top = top + 'px';
+
+  setTimeout(() => document.getElementById('tag-input').focus(), 50);
+  renderTagAutocomplete('');
+}
+
+function hidePopover() {
+  document.getElementById('sel-popover').classList.remove('visible');
+  document.getElementById('tag-autocomplete').classList.remove('visible');
+  selectionState = null;
+}
+
+document.addEventListener('mousedown', e => {
+  const pop = document.getElementById('sel-popover');
+  if (!pop.contains(e.target) && !e.target.closest('.msg-text')) {
+    hidePopover();
+  }
+});
+
+// Tag autocomplete
+let acSelectedIdx = -1;
+
+function onTagInput() {
+  const q = document.getElementById('tag-input').value.trim().toLowerCase();
+  renderTagAutocomplete(q);
+}
+
+function renderTagAutocomplete(q) {
+  const ac = document.getElementById('tag-autocomplete');
+  const items = [];
+
+  const filtered = tags.filter(t => !q || t.label.toLowerCase().includes(q));
+  filtered.forEach(t => {
+    items.push({ label: t.label, count: t.keepCount, id: t.id, isNew: false });
+  });
+
+  const exactMatch = tags.find(t => t.label.toLowerCase() === q.toLowerCase());
+  if (q && !exactMatch) {
+    items.push({ label: `Create "${q}"`, count: null, id: null, isNew: true, newLabel: q });
+  }
+
+  if (!items.length) { ac.classList.remove('visible'); return; }
+
+  ac.innerHTML = '';
+  acSelectedIdx = -1;
+  items.forEach((item, i) => {
+    const el = document.createElement('div');
+    el.className = 'tag-ac-item' + (item.isNew ? ' tag-ac-new' : '');
+    el.innerHTML = `<span>${item.label}</span>${item.count !== null ? `<span class="ac-count">${item.count}</span>` : ''}`;
+    el.onclick = () => selectTag(item);
+    ac.appendChild(el);
+  });
+  ac.classList.add('visible');
+  ac._items = items;
+}
+
+function selectTag(item) {
+  if (item.isNew) {
+    document.getElementById('tag-input').value = item.newLabel;
+  } else {
+    document.getElementById('tag-input').value = item.label;
+  }
+  document.getElementById('tag-autocomplete').classList.remove('visible');
+  document.getElementById('note-input').focus();
+}
+
+function onTagKeydown(e) {
+  const ac = document.getElementById('tag-autocomplete');
+  const items = ac._items || [];
+  if (!ac.classList.contains('visible')) return;
+  if (e.key === 'ArrowDown') {
+    e.preventDefault();
+    acSelectedIdx = Math.min(acSelectedIdx + 1, items.length - 1);
+    updateAcSelection();
+  } else if (e.key === 'ArrowUp') {
+    e.preventDefault();
+    acSelectedIdx = Math.max(acSelectedIdx - 1, -1);
+    updateAcSelection();
+  } else if (e.key === 'Enter' || e.key === 'Tab') {
+    e.preventDefault();
+    if (acSelectedIdx >= 0 && items[acSelectedIdx]) selectTag(items[acSelectedIdx]);
+    else ac.classList.remove('visible');
+  }
+}
+
+function updateAcSelection() {
+  document.querySelectorAll('#tag-autocomplete .tag-ac-item').forEach((el, i) => {
+    el.classList.toggle('selected', i === acSelectedIdx);
+  });
+}
+
+// ══════════════════════════════════════════
+// SAVE KEEP
+// ══════════════════════════════════════════
+
+function saveKeep() {
+  if (!selectionState) return;
+
+  const tagLabel = document.getElementById('tag-input').value.trim();
+  const noteVal = document.getElementById('note-input').value.trim();
+  const { text, messageId, messageIndex, chatId } = selectionState;
+  const chat = CHAT_DATA[chatId];
+
+  // Duplicate check
+  const hash = text.slice(0, 80);
+  if (keeps.find(k => k.contentHash === hash && !k.archivedAt)) {
+    showToast('Already kept!');
+    hidePopover();
+    return;
+  }
+
+  // Resolve or create tag
+  let tagId = null;
+  if (tagLabel) {
+    let existing = tags.find(t => t.label.toLowerCase() === tagLabel.toLowerCase());
+    if (!existing) {
+      existing = { id: uuid(), label: tagLabel.toLowerCase(), createdAt: new Date().toISOString(), keepCount: 0 };
+      tags.push(existing);
+    }
+    tagId = existing.id;
+    meta.lastTagId = tagId;
+  }
+
+  const keep = {
+    id: uuid(),
+    text,
+    originalText: text,
+    note: noteVal || null,
+    tag: tagId,
+    source: { chatId, chatTitle: chat.title, messageId, messageIndex, projectId: null, projectName: null },
+    searchableText: '',
+    contentHash: hash,
+    relatedTo: [],
+    createdAt: new Date().toISOString(),
+    editedAt: null,
+    archivedAt: null
+  };
+  keep.searchableText = buildSearchable(keep);
+  keeps.unshift(keep);
+
+  // Update tag count
+  if (tagId) { const t = getTag(tagId); if (t) t.keepCount++; }
+
+  if (noteVal) meta.noteCount++;
+
+  persistAll();
+  hidePopover();
+  renderAll();
+
+  // Flash source message
+  const msgEl = document.querySelector(`.msg[data-msg-id="${messageId}"]`);
+  if (msgEl) {
+    msgEl.classList.add('msg-flash');
+    setTimeout(() => msgEl.classList.remove('msg-flash'), 1300);
+  }
+
+  // Flying text animation
+  flyText(text, selectionState.rect);
+
+  // First keep confetti
+  if (!meta.firstKeepDone) {
+    meta.firstKeepDone = true;
+    persistAll();
+    setTimeout(() => starConfetti(), 400);
+  }
+
+  // Badge pulse
+  const badge = document.getElementById('nav-badge');
+  badge.classList.remove('pulse');
+  void badge.offsetWidth;
+  badge.classList.add('pulse');
+
+  showToast('Kept ★');
+}
+
+function flyText(text, rect) {
+  const el = document.createElement('div');
+  el.className = 'fly-text';
+  el.textContent = text.length > 40 ? text.slice(0, 37) + '…' : text;
+  el.style.left = rect.left + 'px';
+  el.style.top = rect.top + 'px';
+  document.body.appendChild(el);
+
+  const panel = document.getElementById('keeps-panel');
+  const panelRect = panel.getBoundingClientRect();
+  const destX = panelRect.left + 20;
+  const destY = 120;
+
+  el.animate([
+    { transform: 'translateY(0) scale(1)', opacity: 1 },
+    { transform: `translate(${destX - rect.left}px, ${destY - rect.top}px) scale(0.85)`, opacity: 0 }
+  ], { duration: 500, easing: 'cubic-bezier(0.4,0,0.2,1)', fill: 'forwards' }).onfinish = () => el.remove();
+}
+
+function starConfetti() {
+  const positions = [
+    { x: window.innerWidth / 2 - 40, y: window.innerHeight / 2 },
+    { x: window.innerWidth / 2,      y: window.innerHeight / 2 + 20 },
+    { x: window.innerWidth / 2 + 40, y: window.innerHeight / 2 - 10 }
+  ];
+  positions.forEach((pos, i) => {
+    const el = document.createElement('div');
+    el.className = 'confetti-star';
+    el.textContent = '★';
+    el.style.left = pos.x + 'px';
+    el.style.top = pos.y + 'px';
+    el.style.animationDelay = (i * 120) + 'ms';
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 1800);
+  });
+}
+
+// ══════════════════════════════════════════
+// PANEL RENDER
+// ══════════════════════════════════════════
+
+function renderPanel() {
+  const q = document.getElementById('panel-search-input').value.trim().toLowerCase();
+  const chatKeeps = keeps.filter(k => !k.archivedAt && k.source?.chatId === currentChatId)
+    .filter(k => !q || k.searchableText.includes(q));
+
+  document.getElementById('panel-count').textContent = `${chatKeeps.length} keep${chatKeeps.length !== 1 ? 's' : ''}`;
+  const list = document.getElementById('keeps-list');
+
+  if (!chatKeeps.length) {
+    list.innerHTML = '';
+    const es = document.createElement('div');
+    es.className = 'empty-state';
+    es.innerHTML = `<div class="empty-icon">★</div>
+      <div class="empty-title">${q ? 'No results' : 'highlight anything worth returning to'}</div>
+      <div class="empty-sub">${q ? 'Try a different search' : 'Turn on Keeps mode and select text from Claude to save it'}</div>`;
+    list.appendChild(es);
+    return;
+  }
+
+  list.innerHTML = '';
+  chatKeeps.forEach(k => {
+    list.appendChild(makeCard(k, false));
+  });
+}
+
+function makeCard(k, isGlobal) {
+  const tag = getTag(k.tag);
+  const card = document.createElement('div');
+  card.className = `keep-card ${isGlobal ? 'global-keep-card' : ''} ${ageClass(k.createdAt)}`;
+  card.dataset.keepId = k.id;
+
+  let tagHtml = tag
+    ? `<div class="keep-card-tag"><svg width="10" height="10" viewBox="0 0 15 15" fill="none"><path d="M7.5 1l1.9 3.8L14 5.6l-3.25 3.17.77 4.48L7.5 11.1l-4.02 2.15.77-4.48L1 5.6l4.6-.8L7.5 1z" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round"/></svg>${tag.label}</div>`
+    : '';
+
+  let noteHtml = '';
+  if (k.note) {
+    noteHtml = `<div class="keep-note-area has-note" id="narea-${k.id}">
+      <button class="note-toggle" onclick="toggleNote('${k.id}')">
+        <svg width="10" height="10" viewBox="0 0 15 15" fill="none"><path d="M3.5 5.5L7.5 9.5L11.5 5.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        note
+      </button>
+      <div class="keep-note" id="knote-${k.id}">${escHtml(k.note)}</div>
+    </div>`;
+  } else {
+    noteHtml = `<div class="keep-note-area" id="narea-${k.id}">
+      <button class="add-note-btn" onclick="startAddNote('${k.id}')">
+        <svg width="10" height="10" viewBox="0 0 15 15" fill="none"><path d="M7.5 2v11M2 7.5h11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        add note
+      </button>
+    </div>`;
+  }
+
+  card.innerHTML = `
+    ${tagHtml}
+    <div class="keep-card-text">${escHtml(k.text)}</div>
+    ${noteHtml}
+    <div class="keep-card-footer">
+      <span class="keep-source" title="Jump to message" onclick="jumpToMessage('${k.id}')">${escHtml(k.source?.chatTitle || 'Unknown')}</span>
+      <span class="keep-date">${relativeDate(k.createdAt)}</span>
+    </div>
+    <div class="keep-actions">
+      <div class="keep-action danger" title="Delete" onclick="deleteKeep('${k.id}')">
+        <svg width="11" height="11" viewBox="0 0 15 15" fill="none"><path d="M2 2l11 11M13 2L2 13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </div>
+    </div>`;
+  return card;
+}
+
+function toggleNote(keepId) {
+  const area = document.getElementById(`narea-${keepId}`);
+  area.classList.toggle('expanded');
+  const toggle = area.querySelector('.note-toggle');
+  if (toggle) {
+    const expanded = area.classList.contains('expanded');
+    toggle.innerHTML = `<svg width="10" height="10" viewBox="0 0 15 15" fill="none"><path d="${expanded ? 'M3.5 9.5L7.5 5.5L11.5 9.5' : 'M3.5 5.5L7.5 9.5L11.5 5.5'}" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>note`;
+  }
+}
+
+function startAddNote(keepId) {
+  const area = document.getElementById(`narea-${keepId}`);
+  const count = meta.noteCount || 0;
+  const placeholder = count % 2 === 0 ? 'why does this matter?' : 'what will you do with this?';
+  area.innerHTML = `
+    <textarea class="note-inline-input" id="notefield-${keepId}" placeholder="${placeholder}"></textarea>
+    <div class="note-inline-actions">
+      <button class="note-save-btn" onclick="commitNote('${keepId}')">Save</button>
+      <button class="note-cancel-btn" onclick="cancelNote('${keepId}')">Cancel</button>
+    </div>`;
+  setTimeout(() => document.getElementById(`notefield-${keepId}`)?.focus(), 30);
+}
+
+function commitNote(keepId) {
+  const field = document.getElementById(`notefield-${keepId}`);
+  const val = field?.value.trim();
+  const k = keeps.find(x => x.id === keepId);
+  if (!k) return;
+  k.note = val || null;
+  k.editedAt = new Date().toISOString();
+  k.searchableText = buildSearchable(k);
+  if (val) meta.noteCount++;
+  persistAll();
+  renderAll();
+}
+
+function cancelNote(keepId) { renderAll(); }
+
+function deleteKeep(keepId) {
+  const idx = keeps.findIndex(k => k.id === keepId);
+  if (idx === -1) return;
+  const k = keeps[idx];
+  if (k.tag) { const t = getTag(k.tag); if (t && t.keepCount > 0) t.keepCount--; }
+  keeps.splice(idx, 1);
+  persistAll();
+  renderAll();
+  showToast('Removed');
+}
+
+function jumpToMessage(keepId) {
+  const k = keeps.find(x => x.id === keepId);
+  if (!k) return;
+
+  // Switch to chat view if needed
+  if (currentView !== 'chat') {
+    showChat();
+  }
+
+  // Load the right chat
+  if (currentChatId !== k.source?.chatId && CHAT_DATA[k.source?.chatId]) {
+    loadChat(k.source.chatId);
+  }
+
+  // Scroll + flash
+  setTimeout(() => {
+    if (!keepsMode) toggleKeepsMode();
+    const msgEl = document.querySelector(`.msg[data-msg-id="${k.source?.messageId}"]`);
+    if (msgEl) {
+      msgEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      setTimeout(() => {
+        msgEl.classList.add('msg-flash');
+        setTimeout(() => msgEl.classList.remove('msg-flash'), 1300);
+      }, 300);
+    }
+  }, 100);
+}
+
+// ══════════════════════════════════════════
+// GLOBAL VIEW
+// ══════════════════════════════════════════
+
+let globalTagFilter = 'all';
+
+function showChat() {
+  currentView = 'chat';
+  document.getElementById('chat-view').style.display = 'flex';
+  document.getElementById('global-view').classList.remove('visible');
+  document.getElementById('nav-chat').classList.add('active');
+  document.getElementById('nav-keeps').classList.remove('active');
+}
+
+function showGlobal() {
+  currentView = 'global';
+  document.getElementById('chat-view').style.display = 'none';
+  document.getElementById('global-view').classList.add('visible');
+  document.getElementById('nav-chat').classList.remove('active');
+  document.getElementById('nav-keeps').classList.add('active');
+  renderGlobal();
+}
+
+function setGlobalTagFilter(tagId, el) {
+  globalTagFilter = tagId;
+  document.querySelectorAll('.global-tag-filter').forEach(x => x.classList.remove('active'));
+  el.classList.add('active');
+  renderGlobal();
+}
+
+function renderGlobal() {
+  const q = document.getElementById('global-search-input').value.trim().toLowerCase();
+  let filtered = keeps.filter(k => !k.archivedAt);
+  if (globalTagFilter !== 'all') filtered = filtered.filter(k => k.tag === globalTagFilter);
+  if (q) filtered = filtered.filter(k => k.searchableText.includes(q));
+
+  // Tag filters sidebar
+  const tfContainer = document.getElementById('global-tag-filters');
+  tfContainer.innerHTML = '';
+  const activeTags = tags.filter(t => t.keepCount > 0);
+  activeTags.forEach(t => {
+    const count = keeps.filter(k => k.tag === t.id && !k.archivedAt).length;
+    const el = document.createElement('div');
+    el.className = 'global-tag-filter' + (globalTagFilter === t.id ? ' active' : '');
+    el.dataset.tag = t.id;
+    el.onclick = function() { setGlobalTagFilter(t.id, el); };
+    el.innerHTML = `${escHtml(t.label)} <span class="gf-count">${count}</span>`;
+    tfContainer.appendChild(el);
+  });
+
+  const allCount = keeps.filter(k => !k.archivedAt).length;
+  document.getElementById('gf-all-count').textContent = allCount;
+  document.getElementById('global-count-label').textContent = `${allCount} keep${allCount !== 1 ? 's' : ''}`;
+  document.getElementById('global-keep-total').textContent = `${filtered.length} showing`;
+
+  const list = document.getElementById('global-keeps-list');
+  list.innerHTML = '';
+
+  if (!filtered.length) {
+    const es = document.createElement('div');
+    es.className = 'empty-state';
+    es.style.flex = '1';
+    if (keeps.filter(k=>!k.archivedAt).length === 0) {
+      es.innerHTML = `<div class="empty-icon">★</div>
+        <div class="empty-title">highlight anything worth returning to</div>
+        <div class="empty-sub">Go to a chat, enable Keeps mode, and select any text from Claude to save your first keep.</div>
+        <span class="empty-link" onclick="showChat()">Go to chat →</span>`;
+    } else {
+      es.innerHTML = `<div class="empty-icon">◌</div>
+        <div class="empty-title">No keeps match this filter</div>
+        <div class="empty-sub">Try a different tag or clear your search.</div>`;
+    }
+    list.appendChild(es);
+    return;
+  }
+
+  filtered.forEach(k => {
+    list.appendChild(makeCard(k, true));
+  });
+}
+
+// ══════════════════════════════════════════
+// EXPORT
+// ══════════════════════════════════════════
+
+function exportAll() {
+  const filtered = keeps.filter(k => !k.archivedAt);
+  if (!filtered.length) { showToast('Nothing to export'); return; }
+
+  const lines = filtered.map(k => {
+    const tag = getTag(k.tag);
+    let md = `> ${k.text}\n`;
+    if (k.note) md += `\n_${k.note}_\n`;
+    md += `\n— *${k.source?.chatTitle || 'Unknown'}* · ${relativeDate(k.createdAt)}`;
+    if (tag) md += ` · #${tag.label}`;
+    return md;
+  });
+
+  navigator.clipboard.writeText(lines.join('\n\n---\n\n')).then(() => {
+    const btn = document.getElementById('export-btn');
+    btn.classList.add('copied');
+    btn.textContent = '✓ Copied!';
+    showToast(`Copied ${filtered.length} keeps as Markdown`);
+    setTimeout(() => {
+      btn.classList.remove('copied');
+      btn.innerHTML = `<svg width="13" height="13" viewBox="0 0 15 15" fill="none"><path d="M7.5 1v9M4 7l3.5 3.5L11 7M2.5 12h10" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg> Copy all as Markdown`;
+    }, 2000);
+  });
+}
+
+// ══════════════════════════════════════════
+// SIDEBAR TAGS + BADGE
+// ══════════════════════════════════════════
+
+function renderSidebar() {
+  const tagList = document.getElementById('tag-nav-list');
+  tagList.innerHTML = '';
+  const activeTags = tags.filter(t => t.keepCount > 0);
+  activeTags.forEach(t => {
+    const el = document.createElement('div');
+    el.className = 'tag-nav-item';
+    el.innerHTML = `<div class="tag-dot"></div>${escHtml(t.label)}<span class="tag-count">${t.keepCount}</span>`;
+    el.onclick = () => {
+      globalTagFilter = t.id;
+      showGlobal();
+      // activate correct filter
+      setTimeout(() => {
+        document.querySelectorAll('.global-tag-filter').forEach(x => {
+          x.classList.toggle('active', x.dataset.tag === t.id);
+        });
+        renderGlobal();
+      }, 50);
+    };
+    tagList.appendChild(el);
+  });
+
+  const total = keeps.filter(k => !k.archivedAt).length;
+  const badge = document.getElementById('nav-badge');
+  badge.textContent = total;
+  badge.style.display = total > 0 ? '' : 'none';
+}
+
+function renderAll() {
+  renderSidebar();
+  if (currentView === 'chat') renderPanel();
+  else renderGlobal();
+}
+
+// ══════════════════════════════════════════
+// TOAST
+// ══════════════════════════════════════════
+
+let toastTimer;
+function showToast(msg) {
+  const toast = document.getElementById('toast');
+  document.getElementById('toast-text').textContent = msg;
+  toast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
+}
+
+function escHtml(str) {
+  if (!str) return '';
+  return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+// ══════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════
+
+seedData();
+loadChat('c1');
+renderSidebar();
+renderPanel();
+</script>
+</body>
+</html>
